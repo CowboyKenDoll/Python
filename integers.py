@@ -1,7 +1,7 @@
 class IntegerDigit:
     """Helper Class for Base 10 Integer Class."""
 
-    VALID_DIGITS = {-9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+    VALID_DIGITS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
 
     ADDITION_MATRIX = {0 : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
                        1 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 0],
@@ -78,8 +78,45 @@ class IntegerDigit:
         digit = int(digit)
         if digit not in self.VALID_DIGITS:
             print(f"Invalid integer digit.")
-        self.signed = digit < 0
-        self.digit = abs(digit)
+        self.digit = digit
+
+    # Print() and string representation
+    def __repr__(self):
+        return f"{self.digit}"
+
+    # Comparison operators
+    # Boolean
+    def __eq__(self, rhs):
+        eq_digit = self.EQ_MATRIX[self.digit][rhs.digit]
+        return eq_digit
+    def __ne__(self, rhs):
+        return not self.__eq__(rhs)
+    def __gt__(self, rhs):
+        gt = self.GT_MATRIX[self.digit][rhs.digit]
+        return bool(gt)
+    def __ge__(self, rhs):
+        return self.__eq__(rhs) or self.__gt__(rhs)
+    def __lt__(self, rhs):
+        return not self.__ge__(rhs)
+    def __le__(self, rhs):
+        return not self.__gt__(rhs)
+
+    # Commutative
+    def __add__(self, rhs):
+        sum = self.ADDITION_MATRIX[self.digit][rhs.digit]
+        return IntegerDigit(sum)
+    # Returns the "carry" (remainder) from addition
+    def __mod__(self, rhs):
+        carry = self.CARRY_MATRIX[self.digit][rhs.digit]
+        return IntegerDigit(carry)
+    def __sub__(self, rhs):
+        pass
+
+class Integer:
+    """Base 10 Integer Class."""
+    def __init__(self, digits):
+        for digit in digits:
+            pass
 
     # Print() and string representation
     def __repr__(self):
@@ -120,44 +157,29 @@ class IntegerDigit:
 
     # Commutative
     def __add__(self, rhs):
+        # Different signs
+        # + and -
+        if not self.signed and rhs.signed:
+            self.__sub__(rhs)
+        # - and +
+        if self.signed and not rhs.signed:
+            pass
+        # Same signs
+        # + and +
         sum = self.ADDITION_MATRIX[self.digit][rhs.digit]
-        return IntegerDigit(sum)
+        if not self.signed and not rhs.signed:
+            positive_sum = IntegerDigit(sum)
+            return positive_sum
+        # - and -
+        else:
+            negative_sum = IntegerDigit(sum)
+            negative_sum.signed = True
+            return negative_sum
     # Returns the "carry" (remainder) from addition
     def __mod__(self, rhs):
         carry = self.CARRY_MATRIX[self.digit][rhs.digit]
         return IntegerDigit(carry)
-
-
     def __sub__(self, rhs):
-        pass
-
-class Integer:
-    """Base 10 Integer Class."""
-    def __init__(self, digits):
-        for digit in digits:
-            pass
-
-    def __add__(self):
-        pass
-    def __sub__(self):
-        pass
-    def __mult__(self):
-        pass
-    def __trudiv__(self):
-        pass
-    def __mod__(self):
-        pass
-    def __pow__(self):
-        pass
-    def __eq__(self):
-        pass
-    def __lt__(self):
-        pass
-    def __ge__(self):
-        pass
-    def __iadd__(self):
-        pass
-    def __radd__(self):
         pass
 
 def main():
