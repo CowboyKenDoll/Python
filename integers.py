@@ -121,8 +121,12 @@ class IntegerDigit:
     # Commutative
     def __add__(self, rhs):
         sum = self.ADDITION_MATRIX[self.digit][rhs.digit]
+        return IntegerDigit(sum)
+    # Returns the "carry" (remainder) from addition
+    def __mod__(self, rhs):
         carry = self.CARRY_MATRIX[self.digit][rhs.digit]
-        return {"sum" : sum, "carry" : carry}
+        return IntegerDigit(carry)
+
 
     def __sub__(self, rhs):
         pass
