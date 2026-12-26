@@ -1,7 +1,7 @@
 class IntegerDigit:
     """Helper Class for Base 10 Integer Class."""
 
-    VALID_DIGITS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+    VALID_DIGITS = {-9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
 
     ADDITION_MATRIX = {0 : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
                        1 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 0],
@@ -14,7 +14,7 @@ class IntegerDigit:
                        8 : [8, 9, 0, 1, 2, 3, 4, 5, 6, 7],
                        9 : [9, 0, 1, 2, 3, 4, 5, 6, 7, 8]}
 
-    # Carry from addition matrix
+    # "Carry from addition" matrix
     CARRY_MATRIX = {0 : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                     1 : [0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
                     2 : [0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
@@ -26,7 +26,42 @@ class IntegerDigit:
                     8 : [0, 0, 1, 1, 1, 1, 1, 1, 1, 1],
                     9 : [0, 1, 1, 1, 1, 1, 1, 1, 1, 1]}
 
-    # Greater than matrix
+    SUBTRACTION_MATRIX = {0 : [0, 9, 8, 7, 6, 5, 4, 3, 2, 1],
+                          1 : [1, 0, 9, 8, 7, 6, 5, 4, 3, 2],
+                          2 : [2, 1, 0, 9, 8, 7, 6, 5, 4, 3],
+                          3 : [3, 2, 1, 0, 9, 8, 7, 6, 5, 4],
+                          4 : [4, 3, 2, 1, 0, 9, 8, 7, 6, 5],
+                          5 : [5, 4, 3, 2, 1, 0, 9, 8, 7, 6],
+                          6 : [6, 5, 4, 3, 2, 1, 0, 9, 8, 7],
+                          7 : [7, 6, 5, 4, 3, 2, 1, 0, 9, 8],
+                          8 : [8, 7, 6, 5, 4, 3, 2, 1, 0, 9],
+                          9 : [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}
+
+    # "Borrow for subtraction" matrix
+    BORROW_MATRIX = {0 : [0, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+                     1 : [0, 0, 1, 1, 1, 1, 1, 1, 1, 1],
+                     2 : [0, 0, 0, 1, 1, 1, 1, 1, 1, 1],
+                     3 : [0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+                     4 : [0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+                     5 : [0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+                     6 : [0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+                     7 : [0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+                     8 : [0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+                     9 : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],}
+
+    # "Equal to" matrix
+    EQ_MATRIX = {0: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                 1: [0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                 2: [0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+                 3: [0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+                 4: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+                 5: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+                 6: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+                 7: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+                 8: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
+                 9: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]}
+
+    # "Greater than" matrix
     GT_MATRIX = {0: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                  1: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                  2: [1, 1, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -37,22 +72,45 @@ class IntegerDigit:
                  7: [1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
                  8: [1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
                  9: [1, 1, 1, 1, 1, 1, 1, 1, 1, 0]}
-    
+
+    # Constructor
     def __init__(self, digit):
         digit = int(digit)
         if digit not in self.VALID_DIGITS:
             print(f"Invalid integer digit.")
-        self.digit = digit
+        self.signed = digit < 0
+        self.digit = abs(digit)
+
+    # Print() and string representation
+    def __repr__(self):
+        if self.signed:
+            return f"-{self.digit}"
+        return f"{self.digit}"
 
     # Comparison operators
     # Boolean
     def __eq__(self, rhs):
-        return self.digit == rhs.digit
+        eq_sign = (not self.signed and not rhs.signed) or (self.signed and rhs.signed) # both positive or both negative
+        eq_digit = self.EQ_MATRIX[self.digit][rhs.digit]
+        return eq_sign and bool(eq_digit)
     def __ne__(self, rhs):
         return not self.__eq__(rhs)
     def __gt__(self, rhs):
+        # Different signs
+        # + and -
+        if not self.signed and rhs.signed:
+            return True
+        # - and +
+        if self.signed and not rhs.signed:
+            return False
+        # Same signs
         gt = self.GT_MATRIX[self.digit][rhs.digit]
-        return bool(gt)
+        # + and +
+        if not self.signed and not rhs.signed:
+            return bool(gt)
+        # - and -
+        else:
+            return not bool(gt)
     def __ge__(self, rhs):
         return self.__eq__(rhs) or self.__gt__(rhs)
     def __lt__(self, rhs):
@@ -99,22 +157,23 @@ class Integer:
         pass
 
 def main():
-    x = IntegerDigit(9)
-    y = IntegerDigit(9)
+    x = IntegerDigit(-2)
+    y = IntegerDigit(-9)
     z = x == y
-    print(f"{x.digit} == {y.digit} = {z}")
+    print(f"{x} == {y} = {z}")
     z = x != y
-    print(f"{x.digit} != {y.digit} = {z}")
+    print(f"{x} != {y} = {z}")
     z = x > y
-    print(f"{x.digit} > {y.digit} = {z}")
+    print(f"{x} > {y} = {z}")
     z = x >= y
-    print(f"{x.digit} >= {y.digit} = {z}")
+    print(f"{x} >= {y} = {z}")
     z = x < y
-    print(f"{x.digit} < {y.digit} = {z}")
+    print(f"{x} < {y} = {z}")
     z = x <= y
-    print(f"{x.digit} <= {y.digit} = {z}")
+    print(f"{x} <= {y} = {z}")
     res = x + y
     print(res["sum"], res["carry"])
+    w = IntegerDigit(-1)
 
 if __name__ == "__main__":
     main()
