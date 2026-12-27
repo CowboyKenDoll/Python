@@ -138,12 +138,7 @@ class IntegerDigit:
     def __mul__(self, rhs):
         prod = self.MULTIPLICATION_MATRIX[self.digit][rhs.digit]
         carry = self.CARRY_FROM_MULTIPLICATION_MATRIX[self.digit][rhs.digit]
-        return IntegerDigit(prod)
-
-    # Returns the "carry" (remainder) from addition
-    def __mod__(self, rhs):
-        carry = self.CARRY_FROM_ADDITION_MATRIX[self.digit][rhs.digit]
-        return IntegerDigit(carry)
+        return IntegerDigit(prod, carry)
 
 class Integer:
     """Base 10 Integer Class."""
@@ -161,7 +156,8 @@ class Integer:
 
     # Commutative
     def __add__(self, rhs):
-        pass
+        for lhs_digit, rhs_digit in zip(self.digits, rhs.digits):
+            sum_digit = lhs_digit + rhs_digit
 
 def main():
     x = IntegerDigit(9)
